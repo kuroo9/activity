@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ek Bharat Shreshtha Bharat | Unity in Diversity</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --blue: #000080;
+            --gold: #FFD700;
+            --maroon: #8B0000;
+            --purple: #800080;
+            --teal: #008080;
+            --pink: #E83A7D;
+            --orange: #FF7F00;
+            --paper-bg: #f8f5f0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--paper-bg);
+            color: #333;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            position: relative;
+        }
+
+        /* Crumpled paper texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.1'/%3E%3C/svg%3E");
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header with Indian flag colors - paper texture */
+        header {
+            background: linear-gradient(90deg, var(--saffron) 0%, var(--white) 33%, var(--green) 66%);
+            color: var(--blue);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='paperTexture'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperTexture)' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        header.scrolled {
+            padding: 10px 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--blue);
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .logo-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--blue);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 35px;
+        }
+
+        nav a {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            padding: 5px 0;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        nav a:hover {
+            color: var(--saffron);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--blue);
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 80px;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 999;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .mobile-nav.active {
+            display: block;
+        }
+
+        .mobile-nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .mobile-nav a {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: block;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav a:hover {
+            background: rgba(255, 153, 51, 0.1);
+            color: var(--saffron);
+        }
+
+        /* Hero Section with paper texture */
+        .hero {
+            padding: 180px 0 100px;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 153, 51, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(19, 136, 8, 0.08) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(248, 245, 240, 0.95) 0%, rgba(255, 255, 255, 0.95) 100%);
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)' opacity='0.1'/%3E%3C/svg%3E");
+            opacity: 0.2;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.8rem;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            color: var(--blue);
+        }
+
+        .hero-text h2 span {
+            background: linear-gradient(45deg, var(--saffron), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            margin-bottom: 35px;
+            color: #555;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+            color: white;
+            padding: 16px 36px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 153, 51, 0.3);
+        }
+
+        .hero-visual {
+            position: relative;
+            height: 500px;
+        }
+
+        #three-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0,0,0,0.08);
+            background: linear-gradient(135deg, #e6f2ff 0%, #f0f8ff 100%);
+        }
+
+        /* Religion Sidebar - cleaner design */
+        .religion-sidebar {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            padding: 20px 15px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .religion-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .religion-icon.hinduism {
+            background: linear-gradient(135deg, #FF9933, #FF6600);
+        }
+
+        .religion-icon.islam {
+            background: linear-gradient(135deg, #009900, #006600);
+        }
+
+        .religion-icon.christianity {
+            background: linear-gradient(135deg, #FF0000, #990000);
+        }
+
+        .religion-icon.sikhism {
+            background: linear-gradient(135deg, #FFD700, #FF9900);
+        }
+
+        .religion-icon.buddhism {
+            background: linear-gradient(135deg, #FFCC00, #996600);
+        }
+
+        .religion-icon.jainism {
+            background: linear-gradient(135deg, #FF6600, #CC3300);
+        }
+
+        .religion-icon.zoroastrianism {
+            background: linear-gradient(135deg, #9900CC, #660099);
+        }
+
+        .religion-icon.judaism {
+            background: linear-gradient(135deg, #0000CC, #000066);
+        }
+
+        .religion-tooltip {
+            position: absolute;
+            right: 70px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--blue);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+            font-size: 0.9rem;
+        }
+
+        .religion-icon:hover .religion-tooltip {
+            opacity: 1;
+        }
+
+        /* Religion Cards - cleaner design */
+        .religion-cards {
+            position: fixed;
+            right: 120px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 9999;
+            width: 380px;
+            max-width: calc(100% - 160px);
+            max-height: 85vh;
+            overflow-y: auto;
+            pointer-events: auto;
+        }
+
+        .religion-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            font-size: 0.95rem;
+            color: #222;
+            position: relative;
+        }
+
+        .religion-card .close-btn {
+            position: absolute;
+            right: 18px;
+            top: 15px;
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .religion-card .close-btn:hover {
+            color: var(--saffron);
+        }
+
+        .religion-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.3rem;
+            color: var(--blue);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .religion-card .summary {
+            color: #444;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            font-size: 1rem;
+        }
+
+        .religion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+            margin-bottom: 15px;
+        }
+
+        .religion-grid div strong {
+            display: block;
+            color: #333;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .religion-grid div p {
+            margin: 0;
+            color: #555;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .religion-card .note {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .religion-card .history {
+            margin-top: 15px;
+            color: #444;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        /* Pillars Section with paper texture */
+        .pillars {
+            padding: 120px 0;
+            background: 
+                linear-gradient(135deg, rgba(248, 245, 240, 0.9) 0%, rgba(255, 255, 255, 0.9) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='paperTexture2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperTexture2)' opacity='0.1'/%3E%3C/svg%3E");
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            color: var(--blue);
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+        }
+
+        .section-title p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .pillar-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s ease;
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pillar-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--saffron), var(--green));
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .pillar-icon {
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            color: var(--blue);
+        }
+
+        .pillar-card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: var(--blue);
+            font-weight: 600;
+        }
+
+        .pillar-card p {
+            color: #666;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        /* Indian States Map Section - CLEAN DESIGN without circles */
+        .states-map-section {
+            padding: 120px 0;
+            background: 
+                linear-gradient(135deg, #f8f4e9 0%, #fff9e6 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='mapTexture'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23mapTexture)' opacity='0.08'/%3E%3C/svg%3E");
+            position: relative;
+        }
+
+        .map-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            height: 700px;
+            margin: 60px auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            background: white;
+        }
+
+        .india-map-svg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .state-label {
+            position: absolute;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--blue);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            backdrop-filter: blur(5px);
+        }
+
+        .state-label:hover {
+            background: white;
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+
+        /* State positions */
+        .state-label.jammu { top: 10%; left: 52%; }
+        .state-label.himachal { top: 16%; left: 48%; }
+        .state-label.punjab { top: 20%; left: 42%; }
+        .state-label.haryana { top: 25%; left: 48%; }
+        .state-label.delhi { top: 27%; left: 50%; font-size: 0.95rem; background: var(--saffron); color: white; }
+        .state-label.uttarakhand { top: 28%; left: 55%; }
+        .state-label.uttar-pradesh { top: 38%; left: 58%; }
+        .state-label.rajasthan { top: 40%; left: 35%; }
+        .state-label.madhya-pradesh { top: 50%; left: 50%; }
+        .state-label.bihar { top: 42%; left: 68%; }
+        .state-label.west-bengal { top: 45%; left: 75%; }
+        .state-label.odisha { top: 52%; left: 72%; }
+        .state-label.jharkhand { top: 48%; left: 65%; }
+        .state-label.gujarat { top: 52%; left: 25%; }
+        .state-label.maharashtra { top: 60%; left: 42%; }
+        .state-label.telangana { top: 65%; left: 62%; }
+        .state-label.andhra { top: 72%; left: 65%; }
+        .state-label.karnataka { top: 68%; left: 48%; }
+        .state-label.goa { top: 65%; left: 32%; }
+        .state-label.tamil-nadu { top: 82%; left: 60%; }
+        .state-label.kerala { top: 78%; left: 38%; }
+
+        .state-info-panel {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 300px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .state-info-panel.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .state-info-panel h4 {
+            color: var(--blue);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .state-info-panel p {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .state-info-panel .festival {
+            color: var(--saffron);
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        /* Footer - FIXED VISIBILITY ISSUES */
+        footer {
+            background: linear-gradient(135deg, var(--blue) 0%, #000066 100%);
+            color: rgb(148, 145, 145);
+            padding: 80px 0 40px;
+            position: relative;
+            overflow: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='footerTexture'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23footerTexture)' opacity='0.1'/%3E%3C/svg%3E");
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--saffron), var(--white), var(--green));
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .footer-column h3 {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            display: inline-block;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background: var(--gold);
+        }
+
+        .footer-column p, .footer-column a {
+            color: #000000 !important; /* Changed to black */
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: block;
+            font-size: 1rem;
+        }
+
+        .footer-column a {
+            color: #000000 !important; /* Changed to black */
+        }
+
+        .footer-column a:hover {
+            color: var(--saffron) !important; /* Hover color stays orange */
+            transform: translateX(5px);
+        }
+
+        /* Newsletter form in footer */
+        .newsletter-form {
+            margin-top: 20px;
+        }
+
+        .newsletter-form input {
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            width: 100%;
+            margin-bottom: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .newsletter-form input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .newsletter-form .cta-button {
+            width: 100%;
+            padding: 12px 25px;
+            margin: 0;
+            font-size: 1rem;
+            background: linear-gradient(90deg, var(--saffron), var(--gold));
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            background-color: var(--gold);
+            color: var(--blue);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #000000 !important; /* Changed to black */
+            font-size: 0.95rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .copyright p {
+            color: #000000 !important; /* Changed to black */
+            margin-bottom: 10px;
+        }
+
+        /* Responsive Styles - MOBILE OPTIMIZATION */
+        @media (max-width: 1200px) {
+            .religion-sidebar {
+                display: none; /* Hide sidebar on mobile */
+            }
+            
+            .hero-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 60px;
+            }
+            
+            .hero-text h2 {
+                font-size: 3rem;
+            }
+            
+            .map-container {
+                height: 600px;
+            }
+            
+            .religion-cards {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                right: auto;
+                width: 90%;
+                max-width: 400px;
+                max-height: 80vh;
+            }
+        }
+
+        @media (max-width: 992px) {
+            nav ul {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero-text h2 {
+                font-size: 2.6rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2.5rem;
+            }
+            
+            .pillars-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .map-container {
+                height: 500px;
+            }
+            
+            .footer-content {
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 150px 0 80px;
+                min-height: auto;
+            }
+            
+            .hero-content {
+                gap: 40px;
+            }
+            
+            .hero-text h2 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-text p {
+                font-size: 1.1rem;
+            }
+            
+            .hero-visual {
+                height: 400px;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .section-title p {
+                font-size: 1.1rem;
+                padding: 0 10px;
+            }
+            
+            .pillars, .states-map-section {
+                padding: 80px 0;
+            }
+            
+            .pillar-card {
+                padding: 30px 20px;
+            }
+            
+            .pillar-icon {
+                font-size: 3rem;
+            }
+            
+            .map-container {
+                height: 400px;
+                margin: 30px auto;
+            }
+            
+            .state-label {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+            }
+            
+            .state-info-panel {
+                width: 250px;
+                left: 15px;
+                bottom: 15px;
+                padding: 20px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            footer {
+                padding: 60px 0 30px;
+            }
+            
+            .footer-column h3 {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .logo-text h1 {
+                font-size: 1.6rem;
+            }
+            
+            .logo-icon {
+                font-size: 2.2rem;
+            }
+            
+            .hero-text h2 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-text p {
+                font-size: 1rem;
+            }
+            
+            .cta-button {
+                padding: 14px 28px;
+                font-size: 1rem;
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .section-title h2 {
+                font-size: 1.6rem;
+            }
+            
+            .section-title p {
+                font-size: 1rem;
+            }
+            
+            .pillar-card {
+                padding: 25px 15px;
+            }
+            
+            .pillar-card h3 {
+                font-size: 1.4rem;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+            
+            .state-label {
+                font-size: 0.6rem;
+                padding: 2px 6px;
+            }
+            
+            .state-info-panel {
+                width: 200px;
+                padding: 15px;
+            }
+            
+            .state-info-panel h4 {
+                font-size: 1.2rem;
+            }
+            
+            .footer-column {
+                text-align: center;
+            }
+            
+            .footer-column h3::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            .social-icons {
+                justify-content: center;
+            }
+            
+            .copyright {
+                font-size: 0.85rem;
+                padding-top: 30px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .hero-text h2 {
+                font-size: 1.6rem;
+            }
+            
+            .section-title h2 {
+                font-size: 1.4rem;
+            }
+            
+            .map-container {
+                height: 250px;
+            }
+            
+            .state-label {
+                font-size: 0.5rem;
+                padding: 2px 4px;
+            }
+        }
+
+        /* Touch-friendly improvements for mobile */
+        @media (hover: none) and (pointer: coarse) {
+            .state-label {
+                min-width: 60px;
+                text-align: center;
+            }
+            
+            .pillar-card:hover {
+                transform: none;
+            }
+            
+            .religion-icon {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .state-info-panel {
+                touch-action: pan-y;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in.appear {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .slide-in-left.appear {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .slide-in-right.appear {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .pulse {
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React Application Script -->
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Religion Animation Component
+        function ReligionAnimation({ activeReligion, onClose }) {
+            if (!activeReligion) return null;
+
+            const INFO = {
+                hinduism: {
+                    name: 'Hinduism',
+                    summary: 'An ancient, diverse tradition with a vast array of philosophies, rituals, and regional practices across India.',
+                    history: 'Hinduism evolved over millennia from Vedic traditions, folk practices, and philosophical schools. Its scriptures and the practices of temple, village, and household worship created a myriad of regional forms.',
+                    regions: 'Pan-India',
+                    languages: 'Sanskrit, Hindi, regional languages',
+                    festivals: 'Diwali, Holi, Navratri, Pongal',
+                    diversity: 'Multiple denominations, caste and folk traditions',
+                    note: 'Hinduism\'s flexibility and local forms are a major reason for India\'s cultural variety.'
+                },
+                islam: {
+                    name: 'Islam',
+                    summary: 'A monotheistic faith with rich traditions in scholarship, Sufi practices, and regional cultural expressions.',
+                    history: 'Islam reached India through trade, Sufi missionaries, and historical political ties beginning in the early medieval period.',
+                    regions: 'North, West, East, parts of South',
+                    languages: 'Urdu, Arabic, regional languages',
+                    festivals: 'Eid-ul-Fitr, Eid-ul-Adha, Ramadan',
+                    diversity: 'Sunni, Shia, Sufi orders, regional cultural blends',
+                    note: 'Islam in India has integrated local cultures, producing unique traditions.'
+                },
+                christianity: {
+                    name: 'Christianity',
+                    summary: 'A minority faith with long history in India and diverse liturgical traditions.',
+                    history: 'Christianity in India dates back to ancient coastal communities and later expanded through colonial-era missions.',
+                    regions: 'Kerala, Northeast, parts of South',
+                    languages: 'English, Malayalam, Tamil, regional',
+                    festivals: 'Christmas, Good Friday, Easter',
+                    diversity: 'Syrian Christians, Roman Catholics, Protestants',
+                    note: 'Christian communities contributed to education and healthcare.'
+                },
+                sikhism: {
+                    name: 'Sikhism',
+                    summary: 'A monotheistic religion founded in Punjab with emphasis on community service and equality.',
+                    history: 'Sikhism emerged in the 15th-16th centuries in Punjab under the guidance of the Gurus.',
+                    regions: 'Punjab, diaspora across India',
+                    languages: 'Punjabi, Hindi, English',
+                    festivals: 'Guru Nanak Jayanti, Vaisakhi',
+                    diversity: 'Relatively unified doctrinally with regional expressions',
+                    note: 'Sikhism\'s ethos of seva and equality is widely recognized.'
+                },
+                buddhism: {
+                    name: 'Buddhism',
+                    summary: 'An ancient path emphasizing compassion, meditation, and ethical living.',
+                    history: 'Buddhism originated in India around the 6th century BCE with the teachings of the Buddha.',
+                    regions: 'Ladakh, Sikkim, Arunachal, Maharashtra',
+                    languages: 'Pali, Tibetan, regional',
+                    festivals: 'Vesak, Losar, monastery festivals',
+                    diversity: 'Theravada, Mahayana, Vajrayana traditions',
+                    note: 'Buddhism contributed to India\'s historical intellectual traditions.'
+                },
+                jainism: {
+                    name: 'Jainism',
+                    summary: 'A non-theistic tradition focused on non-violence and strict ethical living.',
+                    history: 'Jainism is an ancient Indian tradition tracing its ideas of non-violence to early spiritual teachers.',
+                    regions: 'Gujarat, Rajasthan, Maharashtra, Karnataka',
+                    languages: 'Prakrit, Gujarati, Marathi, Kannada',
+                    festivals: 'Paryushan, Mahavir Jayanti',
+                    diversity: 'Digambara and Svetambara sects',
+                    note: 'Jainism\'s emphasis on non-violence shaped regional ethics.'
+                },
+                zoroastrianism: {
+                    name: 'Zoroastrianism',
+                    summary: 'A small but influential community known for philanthropy and contributions.',
+                    history: 'Zoroastrian communities migrated to India centuries ago to preserve their faith.',
+                    regions: 'Mumbai, Gujarat',
+                    languages: 'Gujarati, English, Persian',
+                    festivals: 'Navroz, Pateti',
+                    diversity: 'Parsi and Irani groups',
+                    note: 'Though small in number, Parsis had significant cultural impact.'
+                },
+                judaism: {
+                    name: 'Judaism',
+                    summary: 'Ancient Jewish communities in India with unique local traditions.',
+                    history: 'Jewish presence in India goes back centuries with unique local practices.',
+                    regions: 'Kochi, Mumbai, Pune',
+                    languages: 'Malayalam, Hebrew, English',
+                    festivals: 'Passover, Hanukkah, Rosh Hashanah',
+                    diversity: 'Malabar Jews, Bene Israelis, Baghdadi Jews',
+                    note: 'Indian Jewish communities preserved identity while adapting locally.'
+                }
+            };
+
+            const data = INFO[activeReligion] || null;
+            if (!data) return null;
+
+            const handleWrapperClick = (e) => {
+                if (e.target.classList && e.target.classList.contains('religion-cards')) {
+                    onClose();
+                }
+            };
+
+            return (
+                <div className="religion-cards" onClick={handleWrapperClick}>
+                    <div className="religion-card">
+                        <button className="close-btn" onClick={onClose} aria-label="Close">×</button>
+                        <h3>{data.name}</h3>
+                        <p className="summary">{data.summary}</p>
+
+                        <div className="religion-grid">
+                            <div>
+                                <strong>Major regions</strong>
+                                <p>{data.regions}</p>
+                            </div>
+                            <div>
+                                <strong>Languages</strong>
+                                <p>{data.languages}</p>
+                            </div>
+                            <div>
+                                <strong>Festivals</strong>
+                                <p>{data.festivals}</p>
+                            </div>
+                            <div>
+                                <strong>Diversity</strong>
+                                <p>{data.diversity}</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 style={{margin: '12px 0 8px 0', color: '#0b2b5b'}}>History</h4>
+                            <div className="history">
+                                <p>{data.history}</p>
+                            </div>
+                        </div>
+
+                        <p className="note">{data.note}</p>
+                    </div>
+                </div>
+            );
+        }
+
+        // Religion Sidebar Component - Mobile optimized
+        function ReligionSidebar({ onReligionHover, onReligionClick }) {
+            const [isVisible, setIsVisible] = useState(false);
+            const religions = [
+                { id: 'hinduism', name: 'Hinduism', symbol: 'ॐ', color: 'hinduism' },
+                { id: 'islam', name: 'Islam', symbol: '☪', color: 'islam' },
+                { id: 'christianity', name: 'Christianity', symbol: '✝', color: 'christianity' },
+                { id: 'sikhism', name: 'Sikhism', symbol: '☬', color: 'sikhism' },
+                { id: 'buddhism', name: 'Buddhism', symbol: '☸', color: 'buddhism' },
+                { id: 'jainism', name: 'Jainism', symbol: '🕉', color: 'jainism' },
+                { id: 'zoroastrianism', name: 'Zoroastrianism', symbol: '☀️', color: 'zoroastrianism' },
+                { id: 'judaism', name: 'Judaism', symbol: '✡️', color: 'judaism' }
+            ];
+            
+            // Hide religion sidebar on mobile
+            useEffect(() => {
+                const checkMobile = () => {
+                    setIsVisible(window.innerWidth > 1200);
+                };
+                
+                checkMobile();
+                window.addEventListener('resize', checkMobile);
+                return () => window.removeEventListener('resize', checkMobile);
+            }, []);
+            
+            if (!isVisible) return null;
+            
+            return (
+                <div className="religion-sidebar">
+                    {religions.map(religion => (
+                        <div 
+                            key={religion.id}
+                            className={`religion-icon ${religion.color}`}
+                            onMouseEnter={() => onReligionHover(religion.id)}
+                            onMouseLeave={() => onReligionHover(null)}
+                            onClick={() => onReligionClick(religion.id)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onReligionClick(religion.id); }}
+                        >
+                            <span style={{fontSize: '1.6rem'}}>{religion.symbol}</span>
+                            <div className="religion-tooltip">{religion.name}</div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Header Component
+        function Header() {
+            const [scrolled, setScrolled] = useState(false);
+            const [menuOpen, setMenuOpen] = useState(false);
+            
+            useEffect(() => {
+                const handleScroll = () => {
+                    setScrolled(window.scrollY > 50);
+                };
+                
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            return (
+                <>
+                    <header className={scrolled ? 'scrolled' : ''}>
+                        <div className="container">
+                            <div className="header-content">
+                                <div className="logo">
+                                    <div className="logo-icon">
+                                        <i className="fas fa-hands-helping"></i>
+                                    </div>
+                                    <div className="logo-text">
+                                        <h1>एक भारत श्रेष्ठ भारत</h1>
+                                        <p>Unity in Diversity</p>
+                                    </div>
+                                </div>
+                                
+                                <button className="mobile-menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
+                                    <i className={menuOpen ? "fas fa-times" : "fas fa-bars"}></i>
+                                </button>
+                                
+                                <nav style={{display: 'none'}}>
+                                    <ul>
+                                        <li><a href="#home">Home</a></li>
+                                        <li><a href="#pillars">Pillars</a></li>
+                                        <li><a href="#map">India Map</a></li>
+                                        <li><a href="#religions">Religions</a></li>
+                                        <li><a href="#contact">Contact</a></li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </header>
+                    
+                    {/* Mobile Navigation */}
+                    <div className={`mobile-nav ${menuOpen ? 'active' : ''}`}>
+                        <ul>
+                            <li><a href="#home" onClick={() => setMenuOpen(false)}>Home</a></li>
+                            <li><a href="#pillars" onClick={() => setMenuOpen(false)}>Pillars</a></li>
+                            <li><a href="#map" onClick={() => setMenuOpen(false)}>India Map</a></li>
+                            <li><a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a></li>
+                        </ul>
+                    </div>
+                </>
+            );
+        }
+
+        // Hero Section with Ashoka Chakra
+        function Hero() {
+            const threeContainerRef = useRef(null);
+
+            useEffect(() => {
+                if (!threeContainerRef.current || typeof THREE === 'undefined') return;
+
+                const width = threeContainerRef.current.clientWidth;
+                const height = threeContainerRef.current.clientHeight;
+
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0xf0f8ff);
+                const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
+                camera.position.z = 8;
+
+                const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                renderer.setSize(width, height);
+                renderer.setPixelRatio(window.devicePixelRatio || 1);
+                threeContainerRef.current.appendChild(renderer.domElement);
+
+                // Lights
+                const ambient = new THREE.AmbientLight(0xffffff, 0.9);
+                scene.add(ambient);
+                const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+                dir.position.set(5, 8, 10);
+                scene.add(dir);
+
+                // Ashoka Chakra
+                const chakraGroup = new THREE.Group();
+                const navyBlue = 0x000080;
+
+                const R = 3.2;
+                const ringWidth = 0.18;
+                const hubOuter = 0.6;
+                const hubInner = 0.22;
+                const spokeBase = 0.18;
+                const spokeTip = 0.06;
+                const spokeEnd = R - ringWidth - 0.02;
+
+                // White disc
+                const baseGeom = new THREE.CircleGeometry(R + ringWidth + 0.25, 128);
+                const baseMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                chakraGroup.add(new THREE.Mesh(baseGeom, baseMat));
+
+                // Outer blue ring
+                const ringMat = new THREE.MeshBasicMaterial({ color: navyBlue });
+                const outerRingGeom = new THREE.RingGeometry(R - ringWidth, R, 128);
+                chakraGroup.add(new THREE.Mesh(outerRingGeom, ringMat));
+
+                // Hub
+                const hubGeom = new THREE.RingGeometry(hubInner, hubOuter, 64);
+                chakraGroup.add(new THREE.Mesh(hubGeom, ringMat));
+
+                // 24 spokes
+                const spokeMat = new THREE.MeshBasicMaterial({ color: navyBlue });
+                for (let i = 0; i < 24; i++) {
+                    const angle = (i / 24) * Math.PI * 2;
+                    const shape = new THREE.Shape();
+                    const y0 = hubOuter;
+                    const y1 = spokeEnd;
+                    const hb = spokeBase * 0.5;
+                    const ht = spokeTip * 0.5;
+                    shape.moveTo(-hb, y0);
+                    shape.lineTo(-ht, y1);
+                    shape.lineTo(ht, y1);
+                    shape.lineTo(hb, y0);
+                    shape.closePath();
+
+                    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: false });
+                    const mesh = new THREE.Mesh(geo, spokeMat);
+                    mesh.rotation.z = angle;
+                    mesh.position.z = 0.01;
+                    chakraGroup.add(mesh);
+                }
+
+                scene.add(chakraGroup);
+
+                // Animation
+                let animationId;
+                const animate = () => {
+                    animationId = requestAnimationFrame(animate);
+                    chakraGroup.rotation.z += 0.003;
+                    renderer.render(scene, camera);
+                };
+                animate();
+
+                // Resize
+                const handleResize = () => {
+                    if (!threeContainerRef.current) return;
+                    const w = threeContainerRef.current.clientWidth;
+                    const h = threeContainerRef.current.clientHeight;
+                    renderer.setSize(w, h);
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                };
+                window.addEventListener('resize', handleResize);
+
+                return () => {
+                    window.removeEventListener('resize', handleResize);
+                    cancelAnimationFrame(animationId);
+                    renderer.dispose();
+                    if (threeContainerRef.current && renderer.domElement.parentNode === threeContainerRef.current) {
+                        threeContainerRef.current.removeChild(renderer.domElement);
+                    }
+                };
+            }, []);
+
+            return (
+                <section className="hero" id="home">
+                    <div className="container">
+                        <div className="hero-content">
+                            <div className="hero-text slide-in-left">
+                                <h2>Unity in <span>Diversity</span></h2>
+                                <p>Celebrating India's rich tapestry of cultures, religions, and traditions. Together, we build a nation where every community thrives in harmony, respecting each other's festivals and working as one team for India's development.</p>
+                                <a href="#pillars" className="cta-button pulse">
+                                    <i className="fas fa-hands"></i> Join the Movement
+                                </a>
+                            </div>
+                            <div className="hero-visual slide-in-right">
+                                <div id="three-container" ref={threeContainerRef}></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Pillars Section Component
+        function Pillars() {
+            const pillars = [
+                {
+                    icon: "fas fa-om",
+                    title: "Respecting All Religions",
+                    description: "Honoring the spiritual diversity of India - from temples to mosques, churches to gurudwaras. Every faith enriches our national fabric."
+                },
+                {
+                    icon: "fas fa-mosque",
+                    title: "Celebrating Festivals Together",
+                    description: "Sharing the joy of Diwali, Eid, Christmas, Holi, Pongal, and more. Festivals are bridges that connect hearts across communities."
+                },
+                {
+                    icon: "fas fa-hands-holding-heart",
+                    title: "Helping Without Discrimination",
+                    description: "Service to humanity is the highest duty. We extend help based on need, not religion, caste, or creed."
+                },
+                {
+                    icon: "fas fa-people-group",
+                    title: "Working as One Team",
+                    description: "United in purpose, diverse in thought. Together we build an India that leads the world in progress and harmony."
+                }
+            ];
+            
+            return (
+                <section className="pillars" id="pillars">
+                    <div className="container">
+                        <div className="section-title fade-in">
+                            <h2>Pillars of Indian Unity</h2>
+                            <p>India's strength lies in these foundational principles that have sustained our civilization for millennia.</p>
+                        </div>
+                        
+                        <div className="pillars-grid">
+                            {pillars.map((pillar, index) => (
+                                <div className="pillar-card fade-in" key={index} style={{transitionDelay: `${index * 0.1}s`}}>
+                                    <div className="pillar-icon">
+                                        <i className={pillar.icon}></i>
+                                    </div>
+                                    <h3>{pillar.title}</h3>
+                                    <p>{pillar.description}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Indian States Map Component - CLEAN VERSION without circles
+        function IndianStatesMap() {
+            const [selectedState, setSelectedState] = useState(null);
+            const [isMobile, setIsMobile] = useState(false);
+            
+            useEffect(() => {
+                const checkMobile = () => {
+                    setIsMobile(window.innerWidth <= 768);
+                };
+                
+                checkMobile();
+                window.addEventListener('resize', checkMobile);
+                return () => window.removeEventListener('resize', checkMobile);
+            }, []);
+            
+            const states = [
+                { id: 'jammu', name: 'Jammu & Kashmir', festival: 'Eid, Baisakhi', top: '12%', left: '52%' },
+                { id: 'himachal', name: 'Himachal Pradesh', festival: 'Kullu Dussehra', top: '18%', left: '48%' },
+                { id: 'punjab', name: 'Punjab', festival: 'Lohri, Baisakhi', top: '22%', left: '42%' },
+                { id: 'haryana', name: 'Haryana', festival: 'Teej', top: '28%', left: '42%' },
+                { id: 'delhi', name: 'Delhi', festival: 'Republic Day', top: '30%', left: '44%' },
+                { id: 'uttarakhand', name: 'Uttarakhand', festival: 'Makar Sankranti', top: '32%', left: '50%' },
+                { id: 'uttar-pradesh', name: 'Uttar Pradesh', festival: 'Diwali, Holi', top: '42%', left: '52%' },
+                { id: 'rajasthan', name: 'Rajasthan', festival: 'Gangaur', top: '44%', left: '30%' },
+                { id: 'madhya-pradesh', name: 'Madhya Pradesh', festival: 'Khajuraho', top: '52%', left: '46%' },
+                { id: 'bihar', name: 'Bihar', festival: 'Chhath Puja', top: '44%', left: '62%' },
+                { id: 'west-bengal', name: 'West Bengal', festival: 'Durga Puja', top: '48%', left: '68%' },
+                { id: 'odisha', name: 'Odisha', festival: 'Ratha Yatra', top: '54%', left: '66%' },
+                { id: 'jharkhand', name: 'Jharkhand', festival: 'Sarhul', top: '50%', left: '60%' },
+                { id: 'gujarat', name: 'Gujarat', festival: 'Navratri', top: '54%', left: '20%' },
+                { id: 'maharashtra', name: 'Maharashtra', festival: 'Ganesh Chaturthi', top: '62%', left: '38%' },
+                { id: 'telangana', name: 'Telangana', festival: 'Bathukamma', top: '68%', left: '58%' },
+                { id: 'andhra', name: 'Andhra Pradesh', festival: 'Sankranti', top: '76%', left: '60%' },
+                { id: 'karnataka', name: 'Karnataka', festival: 'Ugadi', top: '70%', left: '42%' },
+                { id: 'goa', name: 'Goa', festival: 'Carnival', top: '68%', left: '28%' },
+                { id: 'tamil-nadu', name: 'Tamil Nadu', festival: 'Pongal', top: '84%', left: '54%' },
+                { id: 'kerala', name: 'Kerala', festival: 'Onam', top: '80%', left: '36%' }
+            ];
+            
+            return (
+                <section className="states-map-section" id="map">
+                    <div className="container">
+                        <div className="section-title fade-in">
+                            <h2>India's Cultural Mosaic</h2>
+                            <p>From the Himalayas to the coasts, each state contributes unique colors to our national identity.</p>
+                        </div>
+                        
+                        <div className="map-container">
+                            {/* Clean India Map */}
+                            <svg className="india-map-svg" viewBox="0 0 1000 1200" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M500,10C264.6,10,60,214.6,60,450s204.6,440,440,440,440-204.6,440-440S735.4,10,500,10ZM500,850c-220.9,0-400-179.1-400-400S279.1,50,500,50,900,229.1,900,450,720.9,850,500,850Z" fill="#000080"/>
+                                <path d="M500,100C279.3,100,100,279.3,100,500S279.3,900,500,900,900,720.7,900,500,720.7,100,500,100Zm0,800c-220.9,0-400-179.1-400-400S279.1,100,500,100,900,279.1,900,500,720.9,900,500,900Z" fill="#000"/>
+                            </svg>
+
+                            {/* State labels instead of circles */}
+                            {states.map(state => (
+                                <div 
+                                    key={state.id} 
+                                    className={`state-label ${state.id}`}
+                                    style={{ top: state.top, left: state.left }}
+                                    onClick={() => setSelectedState(state)}
+                                    onTouchStart={() => setSelectedState(state)}
+                                    onMouseEnter={() => !isMobile && setSelectedState(state)}
+                                    onMouseLeave={() => !isMobile && setSelectedState(null)}
+                                >
+                                    {isMobile ? state.name.split(' ')[0].substring(0, 3) : state.name.split(' ')[0]}
+                                </div>
+                            ))}
+                            
+                            {/* Info panel */}
+                            {selectedState && (
+                                <div className="state-info-panel visible">
+                                    <button className="close-btn" onClick={() => setSelectedState(null)} style={{top: '10px', right: '10px'}}>×</button>
+                                    <h4>{selectedState.name}</h4>
+                                    <p>Major festival(s): <span className="festival">{selectedState.festival}</span></p>
+                                    <p>India's unity is strengthened by the unique cultural contributions of each state.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Footer Component - FIXED VISIBILITY
+        function Footer() {
+            const [email, setEmail] = useState('');
+
+            const handleSubscribe = (e) => {
+                e.preventDefault();
+                if (email) {
+                    alert(`Thank you for subscribing with: ${email}`);
+                    setEmail('');
+                }
+            };
+
+            return (
+                <footer id="contact">
+                    <div className="container">
+                        <div className="footer-content">
+                            <div className="footer-column">
+                                <h3>Quick Links</h3>
+                                <a href="#home"><i className="fas fa-home"></i> Home</a>
+                                <a href="#pillars"><i className="fas fa-gem"></i> Our Pillars</a>
+                                <a href="#map"><i className="fas fa-map"></i> India Map</a>
+                                <a href="#religions"><i className="fas fa-pray"></i> Religions</a>
+                            </div>
+                            
+                            <div className="footer-column">
+                                <h3>About Us</h3>
+                                <p>Ek Bharat Shreshtha Bharat is an initiative to celebrate India's unity in diversity. We promote cultural exchange, mutual respect, and national integration.</p>
+                                <div className="social-icons">
+                                    <a href="#" aria-label="Facebook"><i className="fab fa-facebook-f"></i></a>
+                                    <a href="#" aria-label="Twitter"><i className="fab fa-twitter"></i></a>
+                                    <a href="#" aria-label="Instagram"><i className="fab fa-instagram"></i></a>
+                                    <a href="#" aria-label="YouTube"><i className="fab fa-youtube"></i></a>
+                                </div>
+                            </div>
+                            
+                            <div className="footer-column">
+                                <h3>Join Our Mission</h3>
+                                <p>Subscribe to receive updates on unity initiatives, cultural events, and community programs.</p>
+                                <div className="newsletter-form">
+                                    <input 
+                                        type="email" 
+                                        placeholder="Your email address" 
+                                        value={email} 
+                                        onChange={(e) => setEmail(e.target.value)} 
+                                    />
+                                    <button className="cta-button" onClick={handleSubscribe}>Subscribe</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="copyright">
+                            <p>&copy; {new Date().getFullYear()} Ek Bharat Shreshtha Bharat Initiative. Celebrating Unity in Diversity.</p>
+                            <p>Vasudhaiva Kutumbakam - The world is one family</p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        }
+
+        // Scroll Animation Effect
+        function useScrollAnimation() {
+            useEffect(() => {
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -50px 0px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('appear');
+                        }
+                    });
+                }, observerOptions);
+                
+                const animatedElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
+                animatedElements.forEach(el => observer.observe(el));
+                
+                return () => {
+                    animatedElements.forEach(el => observer.unobserve(el));
+                };
+            }, []);
+        }
+
+        // Main App Component
+        function App() {
+            const [activeReligion, setActiveReligion] = useState(null);
+            const [persistReligion, setPersistReligion] = useState(false);
+            
+            useScrollAnimation();
+
+            const handleHover = (id) => {
+                if (!persistReligion) {
+                    setActiveReligion(id);
+                }
+            };
+
+            const handleClick = (id) => {
+                setActiveReligion(id);
+                setPersistReligion(true);
+            };
+
+            const handleCloseReligion = () => {
+                setActiveReligion(null);
+                setPersistReligion(false);
+            };
+            
+            return (
+                <div className="app">
+                    <Header />
+                    <Hero />
+                    <ReligionSidebar onReligionHover={handleHover} onReligionClick={handleClick} />
+                    <ReligionAnimation activeReligion={activeReligion} onClose={handleCloseReligion} />
+                    <Pillars />
+                    <IndianStatesMap />
+                    <Footer />
+                </div>
+            );
+        }
+
+        // Render the React app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
